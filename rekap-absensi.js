@@ -3,6 +3,7 @@
 // PORTAL DIGITAL KELAS 5 SDN CIJEMBER
 // ============================================================
 
+
 // ============================================================
 // API GOOGLE APPS SCRIPT
 // ============================================================
@@ -21,10 +22,31 @@ let namaLogin = "";
 
 
 // ============================================================
+// NAMA BULAN
+// ============================================================
+
+const NAMA_BULAN = [
+    "",
+    "JANUARI",
+    "FEBRUARI",
+    "MARET",
+    "APRIL",
+    "MEI",
+    "JUNI",
+    "JULI",
+    "AGUSTUS",
+    "SEPTEMBER",
+    "OKTOBER",
+    "NOVEMBER",
+    "DESEMBER"
+];
+
+
+// ============================================================
 // SAAT HALAMAN SIAP
 // ============================================================
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", function(){
 
     console.log("=================================");
     console.log("REKAP ABSENSI JS AKTIF");
@@ -36,6 +58,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     pasangEvent();
 
+    perbaruiJudulCetak();
+
     tampilkanRekap();
 
 });
@@ -45,21 +69,7 @@ document.addEventListener("DOMContentLoaded", function () {
 // TENTUKAN LOGIN
 // ============================================================
 
-function tentukanLogin() {
-
-    /*
-       Sistem mencoba membaca data login
-       dari localStorage.
-
-       Dibuat beberapa kemungkinan nama key
-       supaya lebih fleksibel dengan sistem
-       login Portal Kelas 5.
-    */
-
-
-    // --------------------------------------------------------
-    // ROLE
-    // --------------------------------------------------------
+function tentukanLogin(){
 
     role =
         localStorage.getItem("role") ||
@@ -68,10 +78,6 @@ function tentukanLogin() {
         "";
 
 
-    // --------------------------------------------------------
-    // NISN
-    // --------------------------------------------------------
-
     nisnLogin =
         localStorage.getItem("nisn") ||
         localStorage.getItem("NISN") ||
@@ -79,10 +85,6 @@ function tentukanLogin() {
         localStorage.getItem("userNISN") ||
         "";
 
-
-    // --------------------------------------------------------
-    // NAMA
-    // --------------------------------------------------------
 
     namaLogin =
         localStorage.getItem("nama") ||
@@ -109,37 +111,38 @@ function tentukanLogin() {
 
 
     console.log("ROLE LOGIN:", role);
-
     console.log("NISN LOGIN:", nisnLogin);
-
     console.log("NAMA LOGIN:", namaLogin);
 
 
     // --------------------------------------------------------
-    // JIKA ROLE SISWA
+    // JIKA SISWA
     // --------------------------------------------------------
 
-    if (
+    if(
         role === "siswa" ||
         role === "student" ||
         role === "murid"
-    ) {
+    ){
 
-        document.getElementById(
-            "infoSiswa"
-        ).style.display = "block";
+        const info =
+            document.getElementById("infoSiswa");
 
-
-        document.getElementById(
-            "namaSiswa"
-        ).textContent =
-            namaLogin || "-";
+        if(info){
+            info.style.display = "block";
+        }
 
 
-        document.getElementById(
-            "nisnSiswa"
-        ).textContent =
-            nisnLogin || "-";
+        setText(
+            "namaSiswa",
+            namaLogin || "-"
+        );
+
+
+        setText(
+            "nisnSiswa",
+            nisnLogin || "-"
+        );
 
     }
 
@@ -150,20 +153,19 @@ function tentukanLogin() {
 // TAHUN
 // ============================================================
 
-function siapkanTahun() {
+function siapkanTahun(){
 
     const tahunSelect =
         document.getElementById("tahun");
 
 
-    if (!tahunSelect) {
+    if(!tahunSelect){
 
         console.error(
             "❌ #tahun tidak ditemukan."
         );
 
         return;
-
     }
 
 
@@ -174,11 +176,11 @@ function siapkanTahun() {
     tahunSelect.innerHTML = "";
 
 
-    for (
+    for(
         let tahun = tahunSekarang - 2;
         tahun <= tahunSekarang + 1;
         tahun++
-    ) {
+    ){
 
         const option =
             document.createElement("option");
@@ -189,9 +191,7 @@ function siapkanTahun() {
         option.textContent = tahun;
 
 
-        tahunSelect.appendChild(
-            option
-        );
+        tahunSelect.appendChild(option);
 
     }
 
@@ -208,7 +208,7 @@ function siapkanTahun() {
         document.getElementById("bulan");
 
 
-    if (bulanSelect) {
+    if(bulanSelect){
 
         bulanSelect.value =
             new Date().getMonth() + 1;
@@ -222,7 +222,11 @@ function siapkanTahun() {
 // EVENT
 // ============================================================
 
-function pasangEvent() {
+function pasangEvent(){
+
+    // --------------------------------------------------------
+    // TAMPILKAN
+    // --------------------------------------------------------
 
     const btnTampilkan =
         document.getElementById(
@@ -230,11 +234,13 @@ function pasangEvent() {
         );
 
 
-    if (btnTampilkan) {
+    if(btnTampilkan){
 
         btnTampilkan.addEventListener(
             "click",
-            function () {
+            function(){
+
+                perbaruiJudulCetak();
 
                 tampilkanRekap();
 
@@ -243,6 +249,10 @@ function pasangEvent() {
 
     }
 
+
+    // --------------------------------------------------------
+    // REFRESH
+    // --------------------------------------------------------
 
     const btnRefresh =
         document.getElementById(
@@ -250,11 +260,13 @@ function pasangEvent() {
         );
 
 
-    if (btnRefresh) {
+    if(btnRefresh){
 
         btnRefresh.addEventListener(
             "click",
-            function () {
+            function(){
+
+                perbaruiJudulCetak();
 
                 tampilkanRekap();
 
@@ -264,19 +276,69 @@ function pasangEvent() {
     }
 
 
+    // --------------------------------------------------------
+    // PRINT
+    // --------------------------------------------------------
+
     const btnPrint =
         document.getElementById(
             "btnPrint"
         );
 
 
-    if (btnPrint) {
+    if(btnPrint){
 
         btnPrint.addEventListener(
             "click",
-            function () {
+            function(){
+
+                perbaruiJudulCetak();
 
                 window.print();
+
+            }
+        );
+
+    }
+
+
+    // --------------------------------------------------------
+    // JIKA BULAN BERUBAH
+    // --------------------------------------------------------
+
+    const bulan =
+        document.getElementById("bulan");
+
+
+    if(bulan){
+
+        bulan.addEventListener(
+            "change",
+            function(){
+
+                perbaruiJudulCetak();
+
+            }
+        );
+
+    }
+
+
+    // --------------------------------------------------------
+    // JIKA TAHUN BERUBAH
+    // --------------------------------------------------------
+
+    const tahun =
+        document.getElementById("tahun");
+
+
+    if(tahun){
+
+        tahun.addEventListener(
+            "change",
+            function(){
+
+                perbaruiJudulCetak();
 
             }
         );
@@ -287,10 +349,69 @@ function pasangEvent() {
 
 
 // ============================================================
+// PERBARUI JUDUL CETAK
+// ============================================================
+
+function perbaruiJudulCetak(){
+
+    const bulanElement =
+        document.getElementById("bulan");
+
+
+    const tahunElement =
+        document.getElementById("tahun");
+
+
+    const periodeElement =
+        document.getElementById("periodeCetak");
+
+
+    if(
+        !bulanElement ||
+        !tahunElement ||
+        !periodeElement
+    ){
+
+        return;
+    }
+
+
+    const nomorBulan =
+        Number(
+            bulanElement.value
+        );
+
+
+    const tahun =
+        tahunElement.value;
+
+
+    const namaBulan =
+        NAMA_BULAN[nomorBulan] ||
+        "-";
+
+
+    periodeElement.textContent =
+        "BULAN " +
+        namaBulan +
+        " " +
+        tahun;
+
+
+    console.log(
+        "PERIODE CETAK:",
+        namaBulan,
+        tahun
+    );
+
+}
+
+
+// ============================================================
 // TAMPILKAN REKAP
 // ============================================================
 
-async function tampilkanRekap() {
+async function tampilkanRekap(){
 
     const tabel =
         document.getElementById(
@@ -304,14 +425,13 @@ async function tampilkanRekap() {
         );
 
 
-    if (!tabel) {
+    if(!tabel){
 
         console.error(
             "❌ #tabelRekap tidak ditemukan."
         );
 
         return;
-
     }
 
 
@@ -340,7 +460,7 @@ async function tampilkanRekap() {
     `;
 
 
-    if (pesan) {
+    if(pesan){
 
         pesan.textContent =
             "⏳ Menghubungkan ke database...";
@@ -376,8 +496,12 @@ async function tampilkanRekap() {
             : "";
 
 
+    // Pastikan judul selalu mengikuti periode
+    perbaruiJudulCetak();
+
+
     // --------------------------------------------------------
-    // BUAT URL
+    // URL API
     // --------------------------------------------------------
 
     let url =
@@ -395,20 +519,19 @@ async function tampilkanRekap() {
     // SISWA
     // ========================================================
 
-    if (
+    if(
         role === "siswa" ||
         role === "student" ||
         role === "murid"
-    ) {
+    ){
 
-        if (!nisnLogin) {
+        if(!nisnLogin){
 
             tampilkanError(
                 "NISN siswa tidak ditemukan. Silakan login kembali."
             );
 
             return;
-
         }
 
 
@@ -431,7 +554,7 @@ async function tampilkanRekap() {
     // FETCH
     // ========================================================
 
-    try {
+    try{
 
         const response =
             await fetch(url);
@@ -443,7 +566,7 @@ async function tampilkanRekap() {
         );
 
 
-        if (!response.ok) {
+        if(!response.ok){
 
             throw new Error(
                 "Server error: " +
@@ -463,7 +586,7 @@ async function tampilkanRekap() {
         );
 
 
-        if (!text) {
+        if(!text){
 
             throw new Error(
                 "Server mengirim data kosong."
@@ -475,14 +598,14 @@ async function tampilkanRekap() {
         let data;
 
 
-        try {
+        try{
 
             data =
                 JSON.parse(text);
 
         }
 
-        catch (error) {
+        catch(error){
 
             throw new Error(
                 "Response server bukan JSON."
@@ -501,19 +624,12 @@ async function tampilkanRekap() {
         // CEK DATA
         // ====================================================
 
-        if (
-            !Array.isArray(data)
-        ) {
+        if(!Array.isArray(data)){
 
-            /*
-              Jika Apps Script mengirim
-              object error.
-            */
-
-            if (
+            if(
                 data &&
                 data.status === false
-            ) {
+            ){
 
                 throw new Error(
                     data.pesan ||
@@ -534,9 +650,7 @@ async function tampilkanRekap() {
         // TIDAK ADA DATA
         // ====================================================
 
-        if (
-            data.length === 0
-        ) {
+        if(data.length === 0){
 
             tabel.innerHTML = `
 
@@ -563,7 +677,7 @@ async function tampilkanRekap() {
             resetStatistik();
 
 
-            if (pesan) {
+            if(pesan){
 
                 pesan.textContent =
                     "📭 Belum ada data kehadiran.";
@@ -577,14 +691,14 @@ async function tampilkanRekap() {
 
 
         // ====================================================
-        // JIKA SISWA
+        // SISWA
         // ====================================================
 
-        if (
+        if(
             role === "siswa" ||
             role === "student" ||
             role === "murid"
-        ) {
+        ){
 
             tampilkanDataSiswa(
                 data
@@ -594,10 +708,10 @@ async function tampilkanRekap() {
 
 
         // ====================================================
-        // JIKA GURU
-        // ====================================================
+        // GURU
+        // ========================================================
 
-        else {
+        else{
 
             tampilkanDataGuru(
                 data
@@ -605,10 +719,10 @@ async function tampilkanRekap() {
 
         }
 
-
     }
 
-    catch (error) {
+
+    catch(error){
 
         console.error(
             "❌ ERROR REKAP:",
@@ -629,7 +743,7 @@ async function tampilkanRekap() {
 // TAMPILKAN DATA GURU
 // ============================================================
 
-function tampilkanDataGuru(data) {
+function tampilkanDataGuru(data){
 
     const tabel =
         document.getElementById(
@@ -654,7 +768,7 @@ function tampilkanDataGuru(data) {
 
 
     data.forEach(
-        function(item, index) {
+        function(item,index){
 
             const hadir =
                 angka(item.hadir);
@@ -753,7 +867,7 @@ function tampilkanDataGuru(data) {
 
 
     // --------------------------------------------------------
-    // STATISTIK GURU
+    // STATISTIK
     // --------------------------------------------------------
 
     setText(
@@ -784,9 +898,7 @@ function tampilkanDataGuru(data) {
         0;
 
 
-    if (
-        totalSemua > 0
-    ) {
+    if(totalSemua > 0){
 
         persentase =
             (
@@ -804,7 +916,7 @@ function tampilkanDataGuru(data) {
     );
 
 
-    if (pesan) {
+    if(pesan){
 
         pesan.textContent =
             "✅ Rekap " +
@@ -820,7 +932,7 @@ function tampilkanDataGuru(data) {
 // TAMPILKAN DATA SISWA
 // ============================================================
 
-function tampilkanDataSiswa(data) {
+function tampilkanDataSiswa(data){
 
     const tabel =
         document.getElementById(
@@ -838,22 +950,22 @@ function tampilkanDataSiswa(data) {
 
 
     // --------------------------------------------------------
-    // CARI DATA SISWA YANG LOGIN
+    // CARI DATA SISWA
     // --------------------------------------------------------
 
     let siswa = null;
 
 
-    for (
+    for(
         let i = 0;
         i < data.length;
         i++
-    ) {
+    ){
 
-        if (
+        if(
             String(data[i].nisn).trim() ===
             String(nisnLogin).trim()
-        ) {
+        ){
 
             siswa =
                 data[i];
@@ -869,10 +981,10 @@ function tampilkanDataSiswa(data) {
     // KALAU API SUDAH FILTER
     // --------------------------------------------------------
 
-    if (
+    if(
         !siswa &&
         data.length === 1
-    ) {
+    ){
 
         siswa =
             data[0];
@@ -884,7 +996,7 @@ function tampilkanDataSiswa(data) {
     // TIDAK ADA
     // --------------------------------------------------------
 
-    if (!siswa) {
+    if(!siswa){
 
         tabel.innerHTML = `
 
@@ -911,7 +1023,7 @@ function tampilkanDataSiswa(data) {
         resetStatistik();
 
 
-        if (pesan) {
+        if(pesan){
 
             pesan.textContent =
                 "📭 Belum ada data kehadiran.";
@@ -962,7 +1074,7 @@ function tampilkanDataSiswa(data) {
         );
 
 
-    if (info) {
+    if(info){
 
         info.style.display =
             "block";
@@ -1078,7 +1190,7 @@ function tampilkanDataSiswa(data) {
     );
 
 
-    if (pesan) {
+    if(pesan){
 
         pesan.textContent =
             "✅ Rekap absensi Anda berhasil dimuat.";
@@ -1092,27 +1204,31 @@ function tampilkanDataSiswa(data) {
 // RESET STATISTIK
 // ============================================================
 
-function resetStatistik() {
+function resetStatistik(){
 
     setText(
         "totalHadir",
         "0"
     );
 
+
     setText(
         "totalSakit",
         "0"
     );
+
 
     setText(
         "totalIzin",
         "0"
     );
 
+
     setText(
         "totalAlfa",
         "0"
     );
+
 
     setText(
         "totalPersentase",
@@ -1126,7 +1242,7 @@ function resetStatistik() {
 // ERROR
 // ============================================================
 
-function tampilkanError(pesanError) {
+function tampilkanError(pesanError){
 
     const tabel =
         document.getElementById(
@@ -1140,7 +1256,7 @@ function tampilkanError(pesanError) {
         );
 
 
-    if (tabel) {
+    if(tabel){
 
         tabel.innerHTML = `
 
@@ -1161,7 +1277,8 @@ function tampilkanError(pesanError) {
                     <br><br>
 
                     ${escapeHTML(
-                        pesanError || "Terjadi kesalahan."
+                        pesanError ||
+                        "Terjadi kesalahan."
                     )}
 
                 </td>
@@ -1176,11 +1293,14 @@ function tampilkanError(pesanError) {
     resetStatistik();
 
 
-    if (pesan) {
+    if(pesan){
 
         pesan.textContent =
             "❌ " +
-            (pesanError || "Terjadi kesalahan.");
+            (
+                pesanError ||
+                "Terjadi kesalahan."
+            );
 
     }
 
@@ -1191,15 +1311,13 @@ function tampilkanError(pesanError) {
 // HELPER ANGKA
 // ============================================================
 
-function angka(value) {
+function angka(value){
 
     const hasil =
         Number(value);
 
 
-    if (
-        isNaN(hasil)
-    ) {
+    if(isNaN(hasil)){
 
         return 0;
 
@@ -1218,7 +1336,7 @@ function angka(value) {
 function setText(
     id,
     value
-) {
+){
 
     const element =
         document.getElementById(
@@ -1226,7 +1344,7 @@ function setText(
         );
 
 
-    if (element) {
+    if(element){
 
         element.textContent =
             value;
@@ -1240,7 +1358,7 @@ function setText(
 // KEAMANAN HTML
 // ============================================================
 
-function escapeHTML(value) {
+function escapeHTML(value){
 
     return String(value || "")
         .replace(
